@@ -38,14 +38,14 @@ type DoD struct {
 // DefaultDoD 是深测缺省判据。
 func DefaultDoD() DoD {
 	return DoD{
-		FaceCoverageRatio:  0.5, // v3：面是地板（原来 0.8 是"目标"，会把任务变成八股扫面）
-		MinEvidencePerFace: 1,
-		MinHighFindings:    0, // v3：高危数不作为完成判据（信息泄露类项目可能确实没有 high）
-		MinExploitedChains: 1,
-		MinChainRung:       3,
+		FaceCoverageRatio:    0.5, // v3：面是地板（原来 0.8 是"目标"，会把任务变成八股扫面）
+		MinEvidencePerFace:   1,
+		MinHighFindings:      0, // v3：高危数不作为完成判据（信息泄露类项目可能确实没有 high）
+		MinExploitedChains:   1,
+		MinChainRung:         3,
 		RequireChainAnchored: true,
-		MaxRounds:          24,
-		MaxHours:           8,
+		MaxRounds:            24,
+		MaxHours:             8,
 	}
 }
 

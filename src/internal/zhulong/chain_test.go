@@ -43,7 +43,6 @@ func newTestChainStore(t *testing.T) *ChainStore {
 	return s
 }
 
-
 // seedVariants 给链在指定台阶塞 n 个不同 payload 的尝试（M1.1 起 blocked 需 ≥3 变体）。
 func seedVariants(t *testing.T, s *ChainStore, chainID string, rung, n int) {
 	t.Helper()
@@ -307,7 +306,7 @@ func TestChainCloseBlockedRequiresThreePieces(t *testing.T) {
 		State: ChainBlocked, BlockerEvidence: "/tmp/ev/b.txt",
 		EnumerationSpace: "4 个变体: id 越权/参数篡改/批量接口/导出", UnverifiedSpace: "未试 SSRF 回连(需出网)",
 		NextRungBlocker: "rung1 需要可读接口;目标模型里只有展示页,无可控读点",
-		Note: "WAF 逐条 403",
+		Note:            "WAF 逐条 403",
 	}); err != nil {
 		t.Fatalf("三件齐全应可关,实际 %v", err)
 	}

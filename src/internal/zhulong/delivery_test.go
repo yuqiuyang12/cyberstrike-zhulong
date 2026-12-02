@@ -578,10 +578,10 @@ func TestDecideDeliveryMinRoundWindow(t *testing.T) {
 	anchors := []string{"shop.example.com"}
 	mk := func() *Receipt {
 		return &Receipt{
-			Outcome:     OutcomeDone,
-			Summary:     "本轮结论",
+			Outcome:      OutcomeDone,
+			Summary:      "本轮结论",
 			EvidenceRefs: []string{"/tmp/ev/a.txt"},
-			NextActions: []string{"继续打 https://shop.example.com/api/order"},
+			NextActions:  []string{"继续打 https://shop.example.com/api/order"},
 		}
 	}
 	win := RoundWindow{ElapsedMin: 5, MinMin: 30}

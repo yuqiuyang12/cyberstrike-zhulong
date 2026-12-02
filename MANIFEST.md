@@ -5,13 +5,13 @@
 | 路径 | 说明 |
 |---|---|
 | `src/internal/zhulong/*.go` | 引擎 27 文件(12 核心 + 15 测试) |
-| `src/internal/zhaoheng/*.go` | 昭衡决策包 7 文件(mission / frontier / 安全阀 / 完成判据 / 交接档;仅依赖标准库 + zap,已随包内置) |
+| `src/internal/zhaoheng/*.go` | 昭衡决策包 7 个源文件 + 2 个回归测试(mission / frontier / 安全阀 / 完成判据 / 交接档;已随包内置) |
 | `src/internal/loop2/` | **eino2 loop 引擎全量代码**(runner / eino_single_runner / eino_adk_run_loop / eino_turn_loop_* / eino_middleware / eino_summarize / eino_model_resilience / eino_skills / orchestration 等 216 文件) |
 | `src/internal/app/chain_tools.go` | `zl_chain_open/attempt/close/list` 四个内置工具 |
 | `schema/zhulong.sql` | `zl_chains`、`zl_chain_attempts` 两表 + `conversations` 三列 |
 | `config/zhulong.example.yaml` | `multi_agent.zhulong` 配置样例 |
 | `docs/*` `hooks/ANCHORS.md` | 架构/利用链/闸门/无人值守/角色 + 17 处挂钩点 |
-| `scripts/*` | apply / verify / prepublish-check / regen-patches |
+| `scripts/*` | apply / verify（Bash + PowerShell）/ prepublish-check / regen-patches |
 
 ## 需要接线(平台既有文件,按 `hooks/ANCHORS.md`)
 

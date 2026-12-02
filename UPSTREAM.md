@@ -1,6 +1,6 @@
 # 上游基线
 
-> **发布前必填**：把下面的占位符替换成真实的上游仓库地址与 tag/commit。
+> 上游已停止公开访问；以下信息记录打包时验证过的基线，供版本对齐与二次适配参考。
 
 | 项 | 值 |
 |---|---|
@@ -16,8 +16,9 @@
 
 | 烛龙版本 | 目标平台 | 状态 |
 |---|---|---|
-| v0.1.0 | CyberStrikeAI 1.7.17 / loop2 | ✅ 打包方同源树验证 |
-| v0.1.0 | `internal/multiagent` 旧布局 | ❌ 不支持（需先迁移布局） |
+| v0.1.1 | CyberStrikeAI 1.7.17 / loop2 | ✅ 内置 zhaoheng；独立引擎测试覆盖 Linux / Windows |
+| v0.1.0 | CyberStrikeAI 1.7.17 / loop2 | ⚠️ 缺内置 zhaoheng，请升级到 v0.1.1 |
+| v0.1.x | `internal/multiagent` 旧布局 | ❌ 不支持（需先迁移布局） |
 
 ## 目标平台的底盘要求
 

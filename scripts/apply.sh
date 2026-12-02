@@ -6,6 +6,9 @@ T=${1:?用法: apply.sh <平台根目录> [--dry-run]}; shift || true
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 [ -f "$T/go.mod" ] || { echo "错误: $T 不是平台根目录(缺 go.mod)"; exit 1; }
+if ! grep -qE '^module[[:space:]]+cyberstrike-ai[[:space:]]*$' "$T/go.mod"; then
+  echo "警告: 目标 go.mod 的 module 不是 cyberstrike-ai；需同步调整源码 import 或模块名。"
+fi
 
 echo "== 目标: $T"
 # 备份将被覆盖的既有文件

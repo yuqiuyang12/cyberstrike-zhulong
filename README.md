@@ -62,6 +62,8 @@ eino2 是烛龙——一轮不是终点，是下一轮的起点。只要还有 o
 
 ## 快速开始
 
+### Linux / macOS（Bash）
+
 ```bash
 git clone <this-repo> zhulong && cd zhulong
 bash scripts/apply.sh /path/to/your/CyberStrikeAI     # 合并式覆盖,先备份原文件
@@ -69,13 +71,26 @@ cd /path/to/your/CyberStrikeAI && go build ./cmd/server
 bash /path/to/zhulong/scripts/verify.sh .             # 静态检查接线是否齐
 ```
 
+### Windows（PowerShell 5.1+ / PowerShell 7）
+
+```powershell
+git clone <this-repo> zhulong
+cd zhulong
+pwsh -File scripts/apply.ps1 C:\path\to\CyberStrikeAI  # 合并式覆盖，自动备份原文件
+cd C:\path\to\CyberStrikeAI
+go build ./cmd/server
+pwsh -File C:\path\to\zhulong\scripts\verify.ps1 .
+```
+
+Linux 与 Windows **共用同一份 Go 源码**，仅安装/校验脚本入口不同；SQLite 测试使用纯 Go 驱动，无需 GCC。
+
 > **前置**：平台需为 `loop2`(eino2) 布局。`internal/zhaoheng`（昭衡是烛龙体系的前身，其包与命名保留）**已随本包内置**，无需上游平台自备。
 > 若你的树还没有接线，按 `hooks/ANCHORS.md` 逐条挂（每处都是外科手术式改动）。
 
 ### 关于上游基线与 CI
 
 - 上游 CyberStrikeAI 已停止公开访问，**本仓库仅含烛龙增强包（补丁与新增代码），不附带平台本体**。完整编译与运行，需你自行通过合法渠道取得与基线 `1.7.17`（见 `UPSTREAM.md`）对应的平台源码，再按上面的步骤套用。
-- 仓库自带的 GitHub Actions 只执行**不依赖上游源码的静态检查**；依赖上游基线的完整构建 / 测试在上游不可达时会自动跳过，属预期行为，不代表编译失败。
+- 仓库自带的 GitHub Actions 会在 **Linux + Windows** 上运行不依赖上游源码的引擎测试与静态检查；依赖上游基线的完整构建 / 测试在上游不可达时会自动跳过，属预期行为，不代表编译失败。
 - 二次分发请一并遵守上游与本仓库的开源许可（Apache-2.0），保留 `LICENSE`、`NOTICE`。
 
 ### 版本不匹配 / 基线对不上怎么办
@@ -98,7 +113,7 @@ schema/zhulong.sql             zl 两表 + conversations 三列
 config/zhulong.example.yaml    multi_agent.zhulong 配置样例
 hooks/ANCHORS.md               17 处挂钩点清单
 docs/                          架构 / 利用链 / 闸门 / 无人值守 / 角色可见性 / 方法论
-scripts/                       apply / verify / prepublish-check / regen-patches
+scripts/                       apply/verify（Bash + PowerShell）/ prepublish-check / regen-patches
 ```
 
 ## 边界与限制

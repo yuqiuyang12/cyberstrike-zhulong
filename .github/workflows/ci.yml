@@ -15,10 +15,53 @@ jobs:
           test -f schema/zhulong.sql
           test -f config/zhulong.example.yaml
           test -f scripts/apply.sh
+          test -f scripts/apply.ps1
+          test -f scripts/verify.ps1
+          test -f src/internal/zhaoheng/store.go
           test -f README.md
       - name: Shell 脚本语法检查
         run: |
           for s in scripts/*.sh; do bash -n "$s"; done
+
+  # 烛龙与昭衡可脱离上游独立测试；Windows 使用纯 Go SQLite，无需 GCC。
+  engine-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+      - name: 独立引擎测试与 vet
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          cp -R src/internal/zhulong src/internal/zhaoheng "$tmp/"
+          cd "$tmp"
+          go mod init cyberstrike-ai
+          go mod edit -require=github.com/google/uuid@v1.6.0
+          go mod edit -require=go.uber.org/zap@v1.26.0
+          go mod edit -require=modernc.org/sqlite@v1.36.0
+          go mod tidy
+          CGO_ENABLED=0 go test ./...
+          go vet ./...
+      - name: PowerShell 脚本语法检查
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ChildItem scripts/*.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) > $null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_ }
+              throw "PowerShell syntax check failed: $($_.Name)"
+            }
+          }
 
   # 完整构建依赖上游 CyberStrikeAI 基线；上游不可达时自动跳过，不阻断流水线
   build-and-test:
@@ -35,9 +78,9 @@ jobs:
           git clone --depth 1 --branch 1.7.17 https://github.com/AIPentest/CyberStrikeAI.git /tmp/base
           rc=$?
           if [ "$rc" -ne 0 ]; then
-            echo "::warning::上游基线不可达，跳过完整构建与测试（静态检查已通过）"
+            echo "::warning::上游基线不可达，跳过完整构建与测试（独立引擎测试已通过）"
             exit 0
           fi
           bash scripts/apply.sh /tmp/base
           cd /tmp/base && go build ./cmd/server
-          go test ./internal/zhulong/ -count=1
+          go test ./internal/zhulong/ ./internal/zhaoheng/ -count=1

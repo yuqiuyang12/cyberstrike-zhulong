@@ -286,6 +286,7 @@ WHERE conversation_id=? AND created_at>=? ORDER BY created_at DESC LIMIT 30`,
 	}
 	return out, rows.Err()
 }
+
 // —— M1.1(2026-11-05)：链进度台账（防"结束就发继续"的空转）——
 //
 // 背景：昭衡原来只把 failed/nothing 算"无增量"，而烛龙/昭衡的轮次绝大多数以
@@ -353,6 +354,7 @@ WHERE mission_id=? ORDER BY rowid DESC LIMIT 12`, strings.TrimSpace(missionID))
 	}
 	return streak
 }
+
 // ChainProgress 取该会话的链进度（最深 rung / 已打穿链数）。zl_chains 不存在时返回 0（降级）。
 func (s *Store) ChainProgress(ctx context.Context, convID string) (maxRung, exploited int) {
 	if s == nil || s.db == nil || strings.TrimSpace(convID) == "" {
@@ -376,4 +378,3 @@ func (s *Store) ConversationIDOfMission(ctx context.Context, missionID string) s
 	_ = s.db.QueryRowContext(ctx, `SELECT conversation_id FROM zh_missions WHERE id=?`, strings.TrimSpace(missionID)).Scan(&cid)
 	return strings.TrimSpace(cid)
 }
-
