@@ -1,8 +1,10 @@
 package zhulong
 
 import (
+	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -13,6 +15,11 @@ func TestUnresolvableEvidenceRefs(t *testing.T) {
 		t.Fatalf("write: %v", err)
 	}
 	missing := filepath.Join(dir, "nope.txt")
+	uriPath := filepath.ToSlash(missing)
+	if filepath.VolumeName(missing) != "" && !strings.HasPrefix(uriPath, "/") {
+		uriPath = "/" + uriPath
+	}
+	missingURI := (&url.URL{Scheme: "file", Path: uriPath + "3"}).String()
 	refs := []string{
 		existing,                  // 存在 → 可复核
 		"https://example.com/a",   // URL → 离线不判
@@ -20,16 +27,20 @@ func TestUnresolvableEvidenceRefs(t *testing.T) {
 		"file://" + existing,      // file:// 存在 → 可复核
 		missing,                   // 不存在 → 不可复核
 		"file://" + missing + "2", // file:// 不存在 → 不可复核
+		missingURI,                // 标准 file URI（Windows 为 file:///C:/...）→ 不可复核
 		"  ",                      // 空 → 忽略
 	}
 	bad := UnresolvableEvidenceRefs(refs)
-	if len(bad) != 2 {
-		t.Fatalf("bad=%v want 2 条", bad)
+	if len(bad) != 3 {
+		t.Fatalf("bad=%v want 3 条", bad)
 	}
 	for _, b := range bad {
-		if b != missing && b != "file://"+missing+"2" {
+		if b != missing && b != "file://"+missing+"2" && b != missingURI {
 			t.Fatalf("误判不可复核: %q", b)
 		}
+	}
+	if !looksLikeEvidenceRef(existing) {
+		t.Fatalf("平台绝对路径应被识别为证据引用: %q", existing)
 	}
 }
 

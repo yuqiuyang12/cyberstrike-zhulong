@@ -464,7 +464,8 @@ func looksLikeEvidenceRef(ref string) bool {
 	if ref == "" {
 		return false
 	}
-	if strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "./") || strings.HasPrefix(ref, "~/") {
+	if filepath.IsAbs(ref) || strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "./") ||
+		strings.HasPrefix(ref, `.\`) || strings.HasPrefix(ref, "~/") || strings.HasPrefix(ref, `~\`) {
 		return true
 	}
 	return evidenceSchemePattern.MatchString(ref)
@@ -487,16 +488,21 @@ func UnresolvableEvidenceRefs(refs []string) []string {
 		}
 		path := ""
 		switch {
-		case strings.HasPrefix(ref, "file://"):
-			path = strings.TrimPrefix(ref, "file://")
-		case strings.HasPrefix(ref, "~/"):
+		case strings.HasPrefix(strings.ToLower(ref), "file://"):
+			path = ref[len("file://"):]
+			// 标准 Windows file URI 为 file:///C:/path；去掉驱动器盘符前多余的斜杠。
+			if len(path) >= 3 && path[0] == '/' && path[2] == ':' {
+				path = path[1:]
+			}
+			path = filepath.FromSlash(path)
+		case strings.HasPrefix(ref, "~/") || strings.HasPrefix(ref, `~\`):
 			home, err := os.UserHomeDir()
 			if err != nil {
 				bad = append(bad, ref)
 				continue
 			}
-			path = filepath.Join(home, strings.TrimPrefix(ref, "~/"))
-		case strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "./"):
+			path = filepath.Join(home, ref[2:])
+		case filepath.IsAbs(ref) || strings.HasPrefix(ref, "/") || strings.HasPrefix(ref, "./") || strings.HasPrefix(ref, `.\`):
 			path = ref
 		default:
 			// scheme:// URL 等：格式已在解析阶段校验，离线不判。
