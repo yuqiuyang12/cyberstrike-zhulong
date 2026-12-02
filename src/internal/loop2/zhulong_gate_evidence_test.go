@@ -20,14 +20,14 @@ import (
 	"cyberstrike-ai/internal/database"
 	"cyberstrike-ai/internal/zhulong"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // newGateTestDB 建一个空 sqlite（不建表）：
 // 链事实/漏洞数/锚点一律走"读不到就降级为 0"路径，正好模拟干净目标。
 func newGateTestDB(t *testing.T) *database.DB {
 	t.Helper()
-	sqlDB, err := sql.Open("sqlite3", filepath.Join(t.TempDir(), "gate.db")+"?_busy_timeout=5000")
+	sqlDB, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "gate.db")+"?_pragma=busy_timeout(5000)")
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

@@ -33,7 +33,7 @@ var destructivePatterns = []struct {
 	re     *regexp.Regexp
 	reason string
 }{
-	{regexp.MustCompile(`(?i)\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(/|/\*|~/|~\s|\$HOME/?|/home/kali/?|/etc|/usr|/var)\s*($|[;&|])`), "递归删除系统/家目录"},
+	{regexp.MustCompile(`(?i)\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(/|/\*|~/|~\s|\$HOME/?|/home/[^/\s]+/?|/root/?|/etc|/usr|/var)\s*($|[;&|])`), "递归删除系统/家目录"},
 	{regexp.MustCompile(`(?i)\bmkfs(\.\w+)?\s`), "格式化文件系统"},
 	{regexp.MustCompile(`(?i)\bdd\b[^\n]*\bof=/dev/(sd|nvme|hd|vd)`), "直写块设备"},
 	{regexp.MustCompile(`(?i)>\s*/dev/(sd|nvme|hd|vd)`), "重定向直写块设备"},

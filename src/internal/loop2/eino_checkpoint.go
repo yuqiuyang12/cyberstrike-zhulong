@@ -39,7 +39,9 @@ func (s *fileCheckPointStore) path(id string) (string, error) {
 }
 
 func (s *fileCheckPointStore) Get(ctx context.Context, checkPointID string) ([]byte, bool, error) {
-	_ = ctx
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
 	p, err := s.path(checkPointID)
 	if err != nil {
 		return nil, false, err
@@ -55,14 +57,34 @@ func (s *fileCheckPointStore) Get(ctx context.Context, checkPointID string) ([]b
 }
 
 func (s *fileCheckPointStore) Set(ctx context.Context, checkPointID string, checkPoint []byte) error {
-	_ = ctx
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	p, err := s.path(checkPointID)
 	if err != nil {
 		return err
 	}
-	tmp := p + ".tmp"
-	if err := os.WriteFile(tmp, checkPoint, 0o600); err != nil {
+	// 每次写入使用独立临时文件，避免同一 checkpoint 并发保存时互相截断或抢占 .tmp。
+	tmp, err := os.CreateTemp(s.dir, ".checkpoint-*.tmp")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, p)
+	tmpName := tmp.Name()
+	defer func() {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+	}()
+	if _, err := tmp.Write(checkPoint); err != nil {
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return os.Rename(tmpName, p)
 }

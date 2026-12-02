@@ -17,14 +17,14 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // newTestChainStore 建一个临时 sqlite(开外键,便于验证 cascade)并建表两次(幂等)。
 func newTestChainStore(t *testing.T) *ChainStore {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "chain.db")
-	db, err := sql.Open("sqlite3", "file:"+path+"?_busy_timeout=5000&_foreign_keys=1")
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -188,7 +188,7 @@ func TestChainAddAttemptRaisesRung(t *testing.T) {
 	// 第一次推进:rung=1
 	if _, err := s.AddAttempt(ctx, &ChainAttempt{
 		ChainID: id, Rung: 1, Payload: "GET /api/order?id=1002",
-		EvidenceRef: "/home/kali/data/ev/order-1002.txt", Verdict: AttemptVerdictProgress,
+		EvidenceRef: "/tmp/zhulong-test/ev/order-1002.txt", Verdict: AttemptVerdictProgress,
 		Summary: "读到他人订单",
 	}); err != nil {
 		t.Fatalf("attempt 1: %v", err)
@@ -201,7 +201,7 @@ func TestChainAddAttemptRaisesRung(t *testing.T) {
 	// 回退尝试(更小 rung)不能把链降级
 	if _, err := s.AddAttempt(ctx, &ChainAttempt{
 		ChainID: id, Rung: 0, Payload: "GET /api/order?id=1001",
-		EvidenceRef: "/home/kali/data/ev/order-1001.txt", Verdict: AttemptVerdictRejected,
+		EvidenceRef: "/tmp/zhulong-test/ev/order-1001.txt", Verdict: AttemptVerdictRejected,
 	}); err != nil {
 		t.Fatalf("attempt 2: %v", err)
 	}
@@ -348,7 +348,7 @@ func TestChainCloseExploitedRequiresRungAndEvidence(t *testing.T) {
 	// 有 attempt 证据 → 允许
 	if _, err := s.AddAttempt(ctx, &ChainAttempt{
 		ChainID: id, Rung: 2, Payload: "Cookie 伪造 admin",
-		EvidenceRef: "/home/kali/data/ev/admin-panel.png", Verdict: AttemptVerdictExploited,
+		EvidenceRef: "/tmp/zhulong-test/ev/admin-panel.png", Verdict: AttemptVerdictExploited,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -407,7 +407,7 @@ func TestChainStatsAndSpecific(t *testing.T) {
 	// 推进 exploitedAnchored 到 rung=5(执行)并收口
 	if _, err := s.AddAttempt(ctx, &ChainAttempt{
 		ChainID: exploitedAnchored, Rung: 5, Payload: "cmd=id",
-		EvidenceRef: "/home/kali/data/ev/rce-id.txt", Verdict: AttemptVerdictExploited,
+		EvidenceRef: "/tmp/zhulong-test/ev/rce-id.txt", Verdict: AttemptVerdictExploited,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -417,7 +417,7 @@ func TestChainStatsAndSpecific(t *testing.T) {
 	// 收口 blockedAnchored
 	seedVariants(t, s, blockedAnchored, 0, 3)
 	if err := s.Close(ctx, blockedAnchored, ChainClose{
-		State: ChainBlocked, BlockerEvidence: "/home/kali/data/ev/403.txt",
+		State: ChainBlocked, BlockerEvidence: "/tmp/zhulong-test/ev/403.txt",
 		EnumerationSpace: "3 变体", UnverifiedSpace: "未试上传",
 		NextRungBlocker: "rung1 需要可读接口,源码已确认无未授权读点",
 	}); err != nil {
@@ -602,7 +602,7 @@ func TestChainCloseBlockedRequiresVariantsAndNextRungBlocker(t *testing.T) {
 // TestChainSchemaMigratesM11Columns 守住老库升级：已有 zl_chains 没有 M1.1 两列时，EnsureSchema 要补列。
 func TestChainSchemaMigratesM11Columns(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "old.db")
-	db, err := sql.Open("sqlite3", "file:"+path+"?_busy_timeout=5000&_foreign_keys=1")
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

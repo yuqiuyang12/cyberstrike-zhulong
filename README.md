@@ -69,7 +69,7 @@ cd /path/to/your/CyberStrikeAI && go build ./cmd/server
 bash /path/to/zhulong/scripts/verify.sh .             # 静态检查接线是否齐
 ```
 
-> **前置**：平台需为 `loop2`(eino2) 布局，且含 `internal/zhaoheng`（昭衡是烛龙体系的前身，其包与命名保留）。
+> **前置**：平台需为 `loop2`(eino2) 布局。`internal/zhaoheng`（昭衡是烛龙体系的前身，其包与命名保留）**已随本包内置**，无需上游平台自备。
 > 若你的树还没有接线，按 `hooks/ANCHORS.md` 逐条挂（每处都是外科手术式改动）。
 
 ### 关于上游基线与 CI
@@ -78,10 +78,20 @@ bash /path/to/zhulong/scripts/verify.sh .             # 静态检查接线是否
 - 仓库自带的 GitHub Actions 只执行**不依赖上游源码的静态检查**；依赖上游基线的完整构建 / 测试在上游不可达时会自动跳过，属预期行为，不代表编译失败。
 - 二次分发请一并遵守上游与本仓库的开源许可（Apache-2.0），保留 `LICENSE`、`NOTICE`。
 
+### 版本不匹配 / 基线对不上怎么办
+
+本包按基线 `1.7.17`（loop2 布局）整理。若你的平台版本、目录布局或已有代码与基线不一致，套用后可能出现编译报错、字段对不上或接线点找不到，这属于**版本漂移**，不代表代码损坏：
+
+- `src/internal/zhulong/` 引擎包**零平台依赖**，可单独阅读、单独 `go test`，是理解链账本 / 回执契约 / 闸门口径的最好入口；
+- `src/internal/zhaoheng/` 是无人值守决策包（mission / frontier / 安全阀 / 完成判据 / 交接档），同样只依赖标准库与 `zap`；
+- 你可以对照这两部分源码，借助 AI 自行裁剪、改名、替换决策口径，打造属于自己的实现，**不必强求与基线逐文件对齐**；
+- 接线点以 `hooks/ANCHORS.md` 为准：你树上的函数名 / 行号可能不同，按"锚点符号"找到等价位置挂接即可。
+
 ## 包内结构
 
 ```
 src/internal/zhulong/          引擎(27 文件,零平台依赖,可单独 go test)
+src/internal/zhaoheng/         昭衡决策包(7 文件: mission/frontier/安全阀/完成判据/交接档,已随包内置)
 src/internal/loop2/            eino2 loop 引擎全量代码(216 文件: runner / eino_single_runner / eino_adk_run_loop / eino_turn_loop_* / eino_middleware / eino_summarize / eino_model_resilience / eino_skills / orchestration 等)
 src/internal/app/chain_tools.go  zl_chain_* 四工具
 schema/zhulong.sql             zl 两表 + conversations 三列

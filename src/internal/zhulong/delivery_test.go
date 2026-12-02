@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 func mustParseDoneReceipt(t *testing.T, nextActions ...string) *Receipt {
@@ -206,7 +206,7 @@ func TestBuildContinueObjectiveText(t *testing.T) {
 	}
 
 	// 用户写了续轮提示 → 原话附在「继续」后面，一字不改。
-	hint := "看看有没有其他中危能在别的站点复现，顺便再查一遍 /home/kali/Desktop/cnvd/"
+	hint := "看看有没有其他中危能在别的站点复现，顺便再查一遍 ~/Desktop/cnvd/"
 	text := BuildContinueObjectiveText(hint)
 	if !strings.HasPrefix(text, "继续\n") {
 		t.Fatalf("有提示时应以「继续」开头, 实际 %q", text)
@@ -522,7 +522,7 @@ func hasCode(reasons []DeliveryReason, code string) bool {
 func newTestDeliveryDB(t *testing.T) (*Store, *ChainStore) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "delivery.db")
-	db, err := sql.Open("sqlite3", "file:"+path+"?_busy_timeout=5000&_foreign_keys=1")
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

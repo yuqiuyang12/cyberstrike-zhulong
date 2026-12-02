@@ -25,6 +25,8 @@ func TestDestructiveFenceBlocks(t *testing.T) {
 		"rm -rf /*",
 		"sudo rm -rf /etc",
 		"rm -rf ~/",
+		"rm -rf /home/alice/",
+		"rm -rf /root/",
 		"mkfs.ext4 /dev/sda1",
 		"dd if=/dev/zero of=/dev/sda bs=1M",
 		"shutdown -h now",
@@ -67,9 +69,9 @@ func TestDestructiveFenceAllowsNormalPentest(t *testing.T) {
 		"curl -s https://example.com/",
 		"nmap -sV -p 80,443 10.0.0.5",
 		"nuclei -u https://target -severity high",
-		"ffuf -w /home/kali/work/dict/_curated/dir.txt -u https://t/FUZZ",
+		"ffuf -w /opt/zhulong-test/work/dict/_curated/dir.txt -u https://t/FUZZ",
 		"systemctl status cyberstrike-ai",
-		"ls -la /home/kali/data",
+		"ls -la /opt/zhulong-test/data",
 		"python3 -c 'print(1+1)'",
 		"cat /etc/hostname",
 	}
@@ -129,8 +131,8 @@ func TestFaceSkillHint(t *testing.T) {
 			if hint == "" {
 				t.Fatalf("面 %s 应有技能路由提示", face)
 			}
-			if !strings.Contains(hint, "/home/kali/work/skills/") {
-				t.Fatalf("面 %s 提示缺绝对路径: %s", face, hint)
+			if !strings.Contains(hint, "SKILL.md") {
+				t.Fatalf("面 %s 提示缺技能入口: %s", face, hint)
 			}
 		}
 	}

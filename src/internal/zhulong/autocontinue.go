@@ -460,7 +460,7 @@ SELECT asset FROM asset_coverage WHERE conversation_id=? ORDER BY updated_at DES
 //
 // 2026-11-08 用户裁定（覆盖旧版"本轮指导"模板）：
 //   - 默认就是人话两个字「继续」；
-//   - 用户在会话里写了「续轮提示」时，把那段原话附在后面（例如"看看有没有其他中危能在别的站点复现，顺便再查一遍 /home/kali/Desktop/cnvd/"）；
+//   - 用户在会话里写了「续轮提示」时，把那段原话附在后面（例如"看看有没有其他中危能在别的站点复现，顺便再查一遍 ~/Desktop/cnvd/"）；
 //   - 目标/约束/上一轮结论/证据/待办已由状态回注另行提供，这里不再堆模板（模板化=太死板）。
 func BuildContinueObjectiveText(hint string) string {
 	hint = strings.TrimSpace(hint)

@@ -63,7 +63,7 @@ func prepareEinoAgenticSkills(
 		return nil, nil, false, "", fmt.Errorf("skills_dir abs: %w", err)
 	}
 	// ⚠ 2026-09-26 修复(重大):eino skill 后端 list() 走 localbk.GlobInfo,而后者用 filepath.WalkDir,
-	// **WalkDir 不跟进根目录符号链接** —— 本平台 skills_dir 恰是软链($ROOT/skills → /home/kali/work/skills),
+	// **WalkDir 不跟进根目录符号链接** —— skills_dir 可能是指向真实技能仓库的软链，
 	// 实测:软链路径扫到 0 个 SKILL.md,真实路径扫到 169 个 ⇒ skill 工具对所有技能恒返回
 	// "skill not found",**该工具从未可用**(历史 tool_stats 里 skill 调用 0 次的真实原因)。
 	// 修法:解析掉软链再交给后端(对非软链路径无副作用)。
@@ -473,7 +473,7 @@ func skillPackageFileTree(baseDir string) string {
 			fmt.Fprintf(&b, "  - (另有 %d 个文件未列出)\n", len(names)-len(shown))
 		}
 		if payloadSeen {
-			fmt.Fprintf(&b, "  → 另有按 sink 检索的入口:`python3 /home/kali/work/arsenal/attack-cards/payloads.py --sink <名>`;真源全表 `/home/kali/work/arsenal/payloads/`(按需查,勿整库读)\n")
+			b.WriteString("  → 按 sink 检索时优先使用本技能包 scripts/ 下的检索脚本；若无脚本，按需读取 references/payload-*.md（勿整库读）\n")
 		}
 		if b.Len() > maxBytes {
 			break

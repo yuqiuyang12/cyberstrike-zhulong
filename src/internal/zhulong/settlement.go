@@ -451,8 +451,9 @@ func (r *StepRecorder) write(st *Step) {
 	}
 }
 
-// DefaultSkillRoot 是技能根目录的兜底（平台 skills_dir 的生产取值）。
-const DefaultSkillRoot = "/home/kali/work/skills"
+// DefaultSkillRoot 是技能根目录的跨平台兜底，相对平台工作目录解析。
+// 正常路径优先使用 skill 工具返回的真实目录；这里只兜底相对引用，不写死任何用户目录。
+const DefaultSkillRoot = "skills"
 
 // skillDirHintPattern 匹配 skill 工具输出里的目录自述行（适配器/Load 的稳定文案）。
 var skillDirHintPattern = regexp.MustCompile(`此 ?Skill 的目录[:：]\s*([^\s"'<>()（）]+)`)
@@ -498,8 +499,9 @@ func ExtractSkillDirRef(text string) string {
 			return dir
 		}
 		// 相对形态（references/…/SKILL.md）也可能出现：只在技能根下试解析。
-		if !strings.HasPrefix(dir, "/") {
-			if cand := DefaultSkillRoot + "/" + strings.TrimSuffix(strings.TrimPrefix(dir, "/"), "/"); dirIsSkill(cand) {
+		if !filepath.IsAbs(dir) {
+			cand := filepath.Join(DefaultSkillRoot, filepath.FromSlash(strings.TrimSuffix(strings.TrimPrefix(dir, "/"), "/")))
+			if dirIsSkill(cand) {
 				return cand
 			}
 		}

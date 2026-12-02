@@ -21,12 +21,12 @@ import (
 
 	"cyberstrike-ai/internal/database"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 func newA9DB(t *testing.T) (*database.DB, *sql.DB) {
 	t.Helper()
-	sqlDB, err := sql.Open("sqlite3", filepath.Join(t.TempDir(), "a9.db"))
+	sqlDB, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "a9.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -108,9 +108,9 @@ func TestA9FixFalsePositiveBranchesRemoved(t *testing.T) {
 		conv, tool, args, why string
 	}{
 		{"conv-a9-fp1", "eino_fs::read_file",
-			`{"path":"/home/kali/work/skills/src-hunting/SKILL.md"}`, "读技能文件 ≠ 加载技能"},
+			`{"path":"/opt/zhulong-test/skills/src-hunting/SKILL.md"}`, "读技能文件 ≠ 加载技能"},
 		{"conv-a9-fp2", "eino_fs::read_file",
-			`{"path":"/home/kali/work/skills/open-redirect/SKILL.md"}`, "skills/ 路径 ≠ 已加载"},
+			`{"path":"/opt/zhulong-test/skills/open-redirect/SKILL.md"}`, "skills/ 路径 ≠ 已加载"},
 		{"conv-a9-fp3", "upsert_project_fact",
 			`{"body":"下一步 search_knowledge_base 查一下 x-pcs 签名"}`, "正文提关键词 ≠ 已查 KB"},
 	}

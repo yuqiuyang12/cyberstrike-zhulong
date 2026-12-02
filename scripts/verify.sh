@@ -9,6 +9,7 @@ grepchk(){ grep -q "$2" "$1" 2>/dev/null && echo "OK   $1 ⊃ $2" || { echo "MIS
 chk internal/zhulong/chain.go
 chk internal/zhulong/receipt.go
 chk internal/zhulong/autocontinue.go
+chk internal/zhaoheng/store.go
 chk internal/loop2/zhulong_orchestrator.go
 chk internal/app/chain_tools.go
 chk internal/config/config.go

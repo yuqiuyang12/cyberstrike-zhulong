@@ -26,7 +26,13 @@ import (
 //
 //	SKILL_LIST_MAX_CHARS / SKILL_DESC_MAX_CHARS
 func TestSkillListProbe(t *testing.T) {
-	const skillsDir = "/home/kali/work/skills"
+	skillsDir := strings.TrimSpace(os.Getenv("SKILLS_DIR"))
+	if skillsDir == "" {
+		t.Skip("设置 SKILLS_DIR 后运行本探针；默认跳过，避免依赖某台机器的目录")
+	}
+	if st, err := os.Stat(skillsDir); err != nil || !st.IsDir() {
+		t.Skipf("SKILLS_DIR 不可用：%v", err)
+	}
 	ctx := context.Background()
 
 	be, err := localbk.NewBackend(ctx, &localbk.Config{})

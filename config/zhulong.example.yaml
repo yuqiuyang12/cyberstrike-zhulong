@@ -9,3 +9,10 @@ multi_agent:
     auto_continue_interval_min: 5 # 两轮最小间隔(分钟)
     max_rounds: 18                # 单次勾选的轮数预算(关→开重置)
     hold_continue_until_min: true # 未达最短时长时优先 continue
+
+  # 昭衡(zhaoheng)无人值守长任务:前身 profile,默认退役,一般保持注释/不启用。
+  # 仅当你明确要用无人值守 mission 模式时才放开,字段口径同 zhulong。
+  # zhaoheng:
+  #   enabled: false
+  #   max_rounds: 24
+  #   max_hours: 8

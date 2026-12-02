@@ -17,7 +17,7 @@ import (
 
 	"cyberstrike-ai/internal/database"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // T1：zhulongPreamble 第 4 条必须是「技能优先,K B补充」口径。
@@ -71,7 +71,7 @@ func TestP0KnowledgeTriggerPrefersSkill(t *testing.T) {
 
 	// ② 运行时行为：进签名还原面且近 20 步没查 KB/没加载技能 → 提醒里必须推技能。
 	dir := t.TempDir()
-	sqlDB, err := sql.Open("sqlite3", filepath.Join(dir, "p0-kb-gate.db"))
+	sqlDB, err := sql.Open("sqlite", filepath.Join(dir, "p0-kb-gate.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

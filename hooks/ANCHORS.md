@@ -13,7 +13,7 @@
 | 5 | `internal/app/deliver_gate_tools.go` | `collectChainStats` / `OpenChains`(145) | 闸门读链账本:open 链>0 → `CONTINUE open-chains` |
 | 6 | `internal/coverage/coverage.go` | `BlockedFaces / ClosedFaces / ClosedPct`(251-253) | 收口口径:blocked 计入收口;`CoveragePct` 语义冻结 |
 | 7 | `internal/app/vulnerability_tools.go` | `record_vulnerability` 成功分支(380 附近) | 中/高危自动 `zl_chain_open` 挂链,并在返回文案里引导下一台阶 |
-| 8 | `internal/config/config.go` | `Zhulong ZhulongConfig`(420) + `type ZhulongConfig`(427) | 配置段 `multi_agent.zhulong`(见 `config/zhulong.example.yaml`) |
+| 8 | `internal/config/config.go` | `Zhulong ZhulongConfig`(420) + `Zhaoheng ZhulongConfig`(422) + `type ZhulongConfig`(427) | 配置段 `multi_agent.zhulong` 与 `multi_agent.zhaoheng`(见 `config/zhulong.example.yaml`)；`ZhulongConfig` 需含 `StepBudgetEffective / MinuteBudgetEffective / MinMinuteBudgetEffective / MaxRoundsEffective / MaxHoursEffective` 等方法 |
 | 9 | `internal/database/database.go` | `unattended_mode` 迁移(1540-1552) | `conversations` 三列:unattended_mode / continue_hint / unattended_since(幂等 ALTER) |
 | 10 | `internal/database/conversation.go` | `SetConversationUnattended`(526) / `GetConversationUnattendedSince`(550) | 读写三列的存取函数 |
 | 11 | `internal/handler/agent.go` | `RunZhulongContinueRound`(2726) | 自动续轮入口(供 `StartAutoContinue` 注入) |
@@ -27,10 +27,9 @@
 ## 依赖说明
 
 - 编排器 `src/internal/loop2/zhulong_orchestrator.go` 依赖平台侧的
-  `internal/{agent,config,database,reasoning,zhaoheng}`。
-  **`internal/zhaoheng` 必须存在**(昭衡是烛龙体系的前身,保留其包与命名);
-  若你的树已删除该包,把编排器里 `zhaoheng.*` 三处(DefaultGuardLimits / DefaultDoD / AppendRoundReport)
-  换成本地实现即可。
+  `internal/{agent,config,database,reasoning}`，以及本包自带的 `internal/zhulong`、`internal/zhaoheng`。
+  **`internal/zhaoheng` 已随本包内置**(7 个源文件,仅依赖标准库 + zap)；
+  若你把它换成自研实现，需保证导出 `NewStore / Mission / Frontier / GuardLimits / DoD / Handoff / EvalGuard / DefaultGuardLimits / DefaultDoD / Render* / AppendRoundReport` 等同名符号，或同步改编排器与 `zhaoheng_bridge.go` 里的调用点。
 - 引擎包 `src/internal/zhulong/` **零平台依赖**,可单独 `go test ./internal/zhulong/`。
 
 ## 最小可跑集
