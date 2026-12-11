@@ -17,14 +17,12 @@ import (
 	"cyberstrike-ai/internal/config"
 	"cyberstrike-ai/internal/database"
 	"cyberstrike-ai/internal/zhulong"
-
-	_ "modernc.org/sqlite"
 )
 
 // newZhulongTestDB 建一个带 zhulong schema 的临时库（不连平台现网 DB）。
 func newZhulongTestDB(t *testing.T) (*database.DB, *zhulong.Store) {
 	t.Helper()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "zl-p1.db")+"?_pragma=busy_timeout(5000)")
+	sqlDB, err := sql.Open(testSQLiteDriver, testSQLiteBusyDSN(filepath.Join(t.TempDir(), "zl-p1.db")))
 	if err != nil {
 		t.Fatalf("open sqlite: %v", err)
 	}

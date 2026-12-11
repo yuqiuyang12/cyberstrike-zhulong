@@ -35,6 +35,7 @@ function Test-ZhulongContent {
 }
 
 Test-ZhulongFile "internal/zhulong/chain.go"
+Test-ZhulongFile "internal/zhulong/chain_rung.go"
 Test-ZhulongFile "internal/zhulong/receipt.go"
 Test-ZhulongFile "internal/zhulong/autocontinue.go"
 Test-ZhulongFile "internal/zhaoheng/store.go"
@@ -44,6 +45,7 @@ Test-ZhulongFile "internal/config/config.go"
 Test-ZhulongContent "internal/config/config.go" "ZhulongConfig"
 Test-ZhulongContent "internal/app/app.go" "registerChainTools"
 Test-ZhulongContent "internal/app/app.go" "ZhulongGateCheck"
+Test-ZhulongContent "internal/app/chain_tools.go" "ComputeMaxReachable"
 Test-ZhulongContent "internal/app/deliver_gate_tools.go" "open-chains"
 Test-ZhulongContent "internal/coverage/coverage.go" "ClosedPct"
 Test-ZhulongContent "internal/database/database.go" "unattended_mode"

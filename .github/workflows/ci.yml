@@ -48,9 +48,15 @@ jobs:
           go mod edit -require=github.com/google/uuid@v1.6.0
           go mod edit -require=go.uber.org/zap@v1.26.0
           go mod edit -require=modernc.org/sqlite@v1.36.0
+          go mod edit -require=github.com/mattn/go-sqlite3@v1.14.18
           go mod tidy
-          CGO_ENABLED=0 go test ./...
+          # 无 cgo：走纯 Go 驱动（modernc），Windows 无 GCC 也能跑
+          CGO_ENABLED=0 go test ./... -count=1
           go vet ./...
+          # 有 cgo：走平台自带的 mattn 驱动，验证真实平台树里的测试路径
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            CGO_ENABLED=1 go test ./... -count=1
+          fi
       - name: PowerShell 脚本语法检查
         if: runner.os == 'Windows'
         shell: pwsh

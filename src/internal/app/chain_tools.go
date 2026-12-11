@@ -667,6 +667,25 @@ func registerChainTools(mcpServer *mcp.Server, db *database.DB, logger *zap.Logg
 		} else {
 			msg += fmt.Sprintf("\n下一台阶: %d → %s", curRung+1, chainRungLabel(curRung+1))
 		}
+		// 2026-12-09 P1-4:rung5 语义提示(不阻断,只在返回文本里提醒,收口时会按事实夹回)。
+		if attempt.Rung >= 5 {
+			execOK := strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "回显") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "oob") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "回连") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "whoami") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "uid=") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "dnslog") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "interactsh") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), ";sleep")
+			xssLike := strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "xss") ||
+				strings.Contains(strings.ToLower(attempt.Payload+" "+attempt.Summary), "<script")
+			if !execOK {
+				msg += "\n⚠ rung5 执行需 payload/summary 含回显或 OOB 回连标记,且 evidence_ref 指向落盘文件;否则 close 时会夹回 rung4。"
+			}
+			if xssLike && !execOK {
+				msg += "\n⚠ XSS 渲染不算 rung5(服务端执行),请改记 rung4 或补执行证据。"
+			}
+		}
 		return textResult(msg, false), nil
 	})
 
@@ -679,7 +698,9 @@ func registerChainTools(mcpServer *mcp.Server, db *database.DB, logger *zap.Logg
 			"enumeration_space(试过哪些变体/多少个/什么方法)+ unverified_space(还有哪一类没试、为什么)。\n" +
 			"判死口径(已硬校验):同一台阶至少 3 个不同变体(不同 payload)才算试够;" +
 			"rung<6 的 blocked 还必须给 next_rung_blocker(下一阶前置为什么没有)与 max_reachable_rung。" +
-			"收口成 exploited 会自动把「目标资产 → 漏洞」写进攻击链图谱。",
+			"收口成 exploited 会自动把「目标资产 → 漏洞」写进攻击链图谱。\n" +
+			"台账回填(2026-12-09):max_reachable_rung 会按 zl_chain_attempt 的事实自动推导并取较大值;" +
+			"rung>=5 必须带执行类证据(回显/OOB 回连/whoami 等),XSS 内联渲染或仅「上传成功」会被夹回 rung4。",
 		ShortDescription: "收口利用链(exploited 需证据与台阶 / blocked 需三件齐全)",
 		InputSchema: map[string]interface{}{
 			"type": "object",
@@ -763,13 +784,30 @@ func registerChainTools(mcpServer *mcp.Server, db *database.DB, logger *zap.Logg
 					strings.Join(missing, " + "))
 			}
 		}
+		// 2026-12-09 P1-4:max_reachable_rung 由 attempts 事实回填,不再只信模型自报。
+		// 动机:2026-12-08 一单已落地 webshell 并建隧道,链 max_reachable_rung 仍记 0。
+		// 口径:取 max(显式入参, attempts 推导值);attempts 推不出(<0)时保留显式值。
+		// rung5 语义闸在 ComputeMaxReachable 内(XSS/无执行标记 → 夹回 4)。
+		backfillRung, backfillNote := -1, ""
+		if attempts, aerr := store.Attempts(ctx, chainID); aerr == nil {
+			backfillRung, backfillNote = zhulong.ComputeMaxReachable(attempts)
+		} else if logger != nil {
+			logger.Debug("zl_chain_close 读 attempts 失败,回填降级", zap.String("chain_id", chainID), zap.Error(aerr))
+		}
+		maxReachRung := intArgDefault(args, "max_reachable_rung", -1)
+		backfillApplied := false
+		if backfillRung >= 0 && backfillRung > maxReachRung {
+			maxReachRung = backfillRung
+			backfillApplied = true
+		}
+
 		if err := store.Close(ctx, chainID, zhulong.ChainClose{
 			State:            state,
 			BlockerEvidence:  blockerEvidence,
 			Note:             strings.TrimSpace(strArg(args, "note")),
 			EnumerationSpace: enumeration,
 			UnverifiedSpace:  unverified,
-			MaxReachableRung: intArgDefault(args, "max_reachable_rung", -1),
+			MaxReachableRung: maxReachRung,
 			NextRungBlocker:  strings.TrimSpace(strArg(args, "next_rung_blocker")),
 		}); err != nil {
 			return nil, fmt.Errorf("zl_chain_close: %w", err)
@@ -781,6 +819,11 @@ func registerChainTools(mcpServer *mcp.Server, db *database.DB, logger *zap.Logg
 		}
 		msg := fmt.Sprintf("CHAIN=%s state=%s rung=%d/%d finding_key=%s",
 			chainID, cur.State, cur.Rung, zhulong.ChainRungMax, cur.FindingKey)
+		if backfillApplied {
+			msg += fmt.Sprintf("\n台账回填: max_reachable_rung=%d(%s);模型声明值已按 attempts 事实上调", maxReachRung, backfillNote)
+		} else if backfillNote != "" && backfillRung >= 0 && backfillRung < intArgDefault(args, "max_reachable_rung", -1) {
+			msg += fmt.Sprintf("\n台账提示: attempts 推导最高阶 %d < 声明值;保留声明值,但 rung5 需执行类证据(%s)", backfillRung, backfillNote)
+		}
 
 		if state == zhulong.ChainExploited {
 			if summary, perr := persistExploitChain(db, logger, cur, strArg(args, "target")); perr != nil {

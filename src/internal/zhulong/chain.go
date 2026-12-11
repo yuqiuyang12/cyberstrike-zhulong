@@ -818,3 +818,38 @@ FROM zl_chains`
 	}
 	return total, open, exploited, depth, specific, nil
 }
+
+// Attempts 读一条链的全部尝试(按 attempt_no 升序)。
+//
+// 用途(2026-12-09 P1-4):zl_chain_close 收口时用事实回填 max_reachable_rung,
+// 不再让模型自报的台阶成为唯一来源。表/列缺失一律返回空切片 + 错误,由调用方降级。
+func (s *ChainStore) Attempts(ctx context.Context, chainID string) ([]ChainAttempt, error) {
+	if s == nil || s.db == nil {
+		return nil, fmt.Errorf("zhulong: chain store 未初始化")
+	}
+	id := strings.TrimSpace(chainID)
+	if id == "" {
+		return nil, fmt.Errorf("zhulong: chain_id 为空")
+	}
+	rows, err := s.db.QueryContext(ctx, `
+SELECT id, chain_id, attempt_no, rung, payload, evidence_ref, verdict, summary, created_at
+FROM zl_chain_attempts WHERE chain_id=? ORDER BY attempt_no ASC`, id)
+	if err != nil {
+		return nil, fmt.Errorf("zhulong: 读取 attempts 失败: %w", err)
+	}
+	defer rows.Close()
+
+	var out []ChainAttempt
+	for rows.Next() {
+		var a ChainAttempt
+		if err := rows.Scan(&a.ID, &a.ChainID, &a.AttemptNo, &a.Rung, &a.Payload,
+			&a.EvidenceRef, &a.Verdict, &a.Summary, &a.CreatedAt); err != nil {
+			return nil, fmt.Errorf("zhulong: 解析 attempt 失败: %w", err)
+		}
+		out = append(out, a)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("zhulong: 遍历 attempts 失败: %w", err)
+	}
+	return out, nil
+}

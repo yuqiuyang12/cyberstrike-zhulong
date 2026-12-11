@@ -16,15 +16,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	_ "modernc.org/sqlite"
 )
 
 // newTestChainStore 建一个临时 sqlite(开外键,便于验证 cascade)并建表两次(幂等)。
 func newTestChainStore(t *testing.T) *ChainStore {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "chain.db")
-	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
+	db, err := sql.Open(testSQLiteDriver, testSQLiteDSN(path))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -601,7 +599,7 @@ func TestChainCloseBlockedRequiresVariantsAndNextRungBlocker(t *testing.T) {
 // TestChainSchemaMigratesM11Columns 守住老库升级：已有 zl_chains 没有 M1.1 两列时，EnsureSchema 要补列。
 func TestChainSchemaMigratesM11Columns(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "old.db")
-	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
+	db, err := sql.Open(testSQLiteDriver, testSQLiteDSN(path))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

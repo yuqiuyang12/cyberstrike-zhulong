@@ -17,8 +17,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	_ "modernc.org/sqlite"
 )
 
 func mustParseDoneReceipt(t *testing.T, nextActions ...string) *Receipt {
@@ -522,7 +520,7 @@ func hasCode(reasons []DeliveryReason, code string) bool {
 func newTestDeliveryDB(t *testing.T) (*Store, *ChainStore) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "delivery.db")
-	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)")
+	db, err := sql.Open(testSQLiteDriver, testSQLiteDSN(path))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

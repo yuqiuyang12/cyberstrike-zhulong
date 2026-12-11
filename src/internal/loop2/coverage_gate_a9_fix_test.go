@@ -20,13 +20,11 @@ import (
 	"time"
 
 	"cyberstrike-ai/internal/database"
-
-	_ "modernc.org/sqlite"
 )
 
 func newA9DB(t *testing.T) (*database.DB, *sql.DB) {
 	t.Helper()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "a9.db"))
+	sqlDB, err := sql.Open(testSQLiteDriver, filepath.Join(t.TempDir(), "a9.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

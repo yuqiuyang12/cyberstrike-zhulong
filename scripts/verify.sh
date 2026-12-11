@@ -7,6 +7,7 @@ chk(){ [ -e "$1" ] && echo "OK   $1" || { echo "MISS $1"; fail=1; }; }
 grepchk(){ grep -q "$2" "$1" 2>/dev/null && echo "OK   $1 ⊃ $2" || { echo "MISS $1 ⊃ $2"; fail=1; }; }
 
 chk internal/zhulong/chain.go
+chk internal/zhulong/chain_rung.go
 chk internal/zhulong/receipt.go
 chk internal/zhulong/autocontinue.go
 chk internal/zhaoheng/store.go
@@ -16,6 +17,7 @@ chk internal/config/config.go
 grepchk internal/config/config.go "ZhulongConfig"
 grepchk internal/app/app.go "registerChainTools"
 grepchk internal/app/app.go "ZhulongGateCheck"
+grepchk internal/app/chain_tools.go "ComputeMaxReachable"
 grepchk internal/app/deliver_gate_tools.go "open-chains"
 grepchk internal/coverage/coverage.go "ClosedPct"
 grepchk internal/database/database.go "unattended_mode"

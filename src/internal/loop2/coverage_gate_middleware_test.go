@@ -22,7 +22,6 @@ import (
 	"cyberstrike-ai/internal/mcp/builtin"
 
 	"github.com/cloudwego/eino/compose"
-	_ "modernc.org/sqlite"
 )
 
 const gateTestConv = "conv-gate-1"
@@ -30,7 +29,7 @@ const gateTestConv = "conv-gate-1"
 func newGateTestStore(t *testing.T) (*coverage.Store, func()) {
 	t.Helper()
 	dir := t.TempDir()
-	db, err := sql.Open("sqlite", filepath.Join(dir, "gate.db"))
+	db, err := sql.Open(testSQLiteDriver, filepath.Join(dir, "gate.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -286,7 +285,7 @@ func TestCoverageGatePortHintBudget(t *testing.T) {
 //  3. db 为 nil 时静默返回空(不改变现有链路)。
 func TestCVELookupWarn(t *testing.T) {
 	dir := t.TempDir()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(dir, "cve-gate.db"))
+	sqlDB, err := sql.Open(testSQLiteDriver, filepath.Join(dir, "cve-gate.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -331,7 +330,7 @@ func TestCVELookupWarn(t *testing.T) {
 // 台账由 probe 工具自动登记,资产库只由 create_asset 手工写 —— 两边不互通时用户看不到资产。
 func TestLedgerLibraryReconcileWarn(t *testing.T) {
 	dir := t.TempDir()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(dir, "reconcile.db"))
+	sqlDB, err := sql.Open(testSQLiteDriver, filepath.Join(dir, "reconcile.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -392,7 +391,7 @@ func TestLedgerLibraryReconcileWarn(t *testing.T) {
 // TestKnowledgeTriggerWarn 验收 A9:进入技术面却没查知识库/技能 → 提醒一次(2026-10-27 乐橙第三轮事故)。
 func TestKnowledgeTriggerWarn(t *testing.T) {
 	dir := t.TempDir()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(dir, "kb-gate.db"))
+	sqlDB, err := sql.Open(testSQLiteDriver, filepath.Join(dir, "kb-gate.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -436,7 +435,7 @@ func TestKnowledgeTriggerWarn(t *testing.T) {
 // TestCVELookupWarnWindow 验收 A7 窗口修复:旧的事故提及不能永久放行 cve 面收口。
 func TestCVELookupWarnWindow(t *testing.T) {
 	dir := t.TempDir()
-	sqlDB, err := sql.Open("sqlite", filepath.Join(dir, "cve-window.db"))
+	sqlDB, err := sql.Open(testSQLiteDriver, filepath.Join(dir, "cve-window.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}

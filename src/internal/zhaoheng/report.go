@@ -51,8 +51,13 @@ func sanitizeSegment(s string) string {
 		}
 		return '-'
 	}, s)
-	s = strings.Trim(s, " .")
-	if s == "" || s == "." || s == ".." {
+	// 分隔符已被替换成 '-'，但 ".." 片段仍可能残留（如 "../../etc/passwd" → "..-..-etc-passwd"）。
+	// 单段目录名里出现 ".." 既无意义又容易误导审计，一律折叠掉。
+	for strings.Contains(s, "..") {
+		s = strings.ReplaceAll(s, "..", "-")
+	}
+	s = strings.Trim(s, " .-")
+	if s == "" {
 		return "unknown"
 	}
 	r := []rune(s)

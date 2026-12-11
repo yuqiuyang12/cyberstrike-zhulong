@@ -12,6 +12,6 @@ p=$(grep -rn "BEGIN .* PRIVATE KEY" . --exclude=prepublish-check.sh | wc -l) || 
 echo "== 3) 客户标识 =="
 c=$(grep -rlE "surongxc|airbnb|dycbctf|meituan|dianping|ninebot|segway|cqjtkt|cqsdlys|quantacn" . --exclude=prepublish-check.sh | wc -l) || true
 [ "$c" -eq 0 ] && echo "OK 0 命中" || { echo "FAIL $c 个文件"; fail=1; }
-echo "== 4) 本机绝对路径(警告级) =="
-grep -rn "/home/kali" . --exclude=prepublish-check.sh | head -5 || echo "OK 无"
+echo "== 4) 本机绝对路径(警告级,文档里的说明性引用不算) =="
+grep -rn "/home/kali" . --exclude=prepublish-check.sh --exclude="*.md" | head -5 || echo "OK 无"
 echo; [ "$fail" = 0 ] && echo "PREPUBLISH: PASS" || { echo "PREPUBLISH: FAILED"; exit 1; }

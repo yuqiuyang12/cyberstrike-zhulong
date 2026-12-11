@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	_ "modernc.org/sqlite"
 )
 
 func TestDueMissionsWithSingleSQLiteConnection(t *testing.T) {
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "autoloop.db"))
+	db, err := sql.Open(testSQLiteDriver, testSQLiteDSN(filepath.Join(t.TempDir(), "autoloop.db")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +43,7 @@ func TestDueMissionsWithSingleSQLiteConnection(t *testing.T) {
 }
 
 func TestDueMissionsFailsClosedWhenRunStatsUnavailable(t *testing.T) {
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "autoloop-missing-runs.db"))
+	db, err := sql.Open(testSQLiteDriver, testSQLiteDSN(filepath.Join(t.TempDir(), "autoloop-missing-runs.db")))
 	if err != nil {
 		t.Fatal(err)
 	}
